@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spot the Hook — Phishing Awareness Training</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0F1720;
+    --panel: #17212C;
+    --panel-2: #1D2A37;
+    --line: #2A3A48;
+    --text: #E7ECF0;
+    --muted: #8FA0AC;
+    --flag: #E8A33D;
+    --flag-dim: #4A3B22;
+    --safe: #4FA88A;
+    --danger: #D9614E;
+    --display: 'Space Grotesk', sans-serif;
+    --body: 'Inter', sans-serif;
+    --mono: 'IBM Plex Mono', monospace;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:var(--body); line-height:1.5;
+  }
+  .wrap{max-width:900px; margin:0 auto; padding:0 24px 120px;}
+
+  /* HERO */
+  .hero{
+    padding:72px 24px 56px; text-align:left; border-bottom:1px solid var(--line);
+    background:
+      radial-gradient(600px 300px at 85% -10%, rgba(232,163,61,0.12), transparent 60%),
+      var(--bg);
+  }
+  .hero-inner{max-width:900px; margin:0 auto;}
+  .eyebrow{
+    font-family:var(--mono); font-size:12.5px; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--flag); display:flex; align-items:center; gap:10px; margin-bottom:18px;
+  }
+  .eyebrow::before{content:"●"; font-size:8px;}
+  h1{
+    font-family:var(--display); font-size:clamp(32px,5vw,52px); line-height:1.08; margin:0 0 18px;
+    font-weight:700; letter-spacing:-0.01em;
+  }
+  h1 span{color:var(--flag);}
+  .hero p{color:var(--muted); font-size:17px; max-width:560px; margin:0 0 28px;}
+  .hero-stats{display:flex; gap:28px; flex-wrap:wrap;}
+  .stat{font-family:var(--mono); font-size:13px; color:var(--muted);}
+  .stat b{color:var(--text); font-size:20px; font-family:var(--display); display:block; font-weight:600;}
+
+  section{padding:56px 0; border-bottom:1px solid var(--line);}
+  section:last-of-type{border-bottom:none;}
+  .section-label{
+    font-family:var(--mono); font-size:12px; letter-spacing:0.1em; text-transform:uppercase;
+    color:var(--muted); margin-bottom:10px;
+  }
+  h2{font-family:var(--display); font-size:28px; margin:0 0 20px; font-weight:600;}
+  h3{font-family:var(--display); font-size:18px; margin:0 0 8px; font-weight:600;}
+  p{color:var(--text);}
+  .lead{color:var(--muted); font-size:16px; max-width:680px;}
+
+  /* RED FLAG GRID */
+  .flag-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; margin-top:24px;}
+  .flag-card{
+    background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:18px 20px;
+  }
+  .flag-card .tag{
+    font-family:var(--mono); font-size:11px; color:var(--flag); letter-spacing:0.06em;
+  }
+  .flag-card h3{margin-top:8px;}
+  .flag-card p{color:var(--muted); font-size:14.5px; margin:0;}
+
+  /* INSPECTOR */
+  .inspector-frame{
+    background:var(--panel); border:1px solid var(--line); border-radius:14px; overflow:hidden; margin-top:28px;
+  }
+  .inspector-toolbar{
+    display:flex; justify-content:space-between; align-items:center; padding:14px 20px;
+    border-bottom:1px solid var(--line); background:var(--panel-2);
+  }
+  .inspector-toolbar .name{font-family:var(--mono); font-size:12.5px; color:var(--muted);}
+  .counter{
+    font-family:var(--mono); font-size:12.5px; color:var(--flag); background:var(--flag-dim);
+    padding:5px 10px; border-radius:20px;
+  }
+  .email-body{padding:26px 28px;}
+  .email-meta{font-family:var(--mono); font-size:13px; color:var(--muted); margin-bottom:18px; padding-bottom:16px; border-bottom:1px dashed var(--line);}
+  .email-meta div{margin-bottom:4px;}
+  .email-meta b{color:var(--text); font-weight:500;}
+  .email-content{font-size:15px; color:#D7DEE4;}
+  .email-content p{margin:0 0 14px;}
+
+  .clue{
+    cursor:pointer; border-bottom:2px dotted var(--flag); position:relative; transition:background .15s;
+    padding:1px 2px; border-radius:3px;
+  }
+  .clue:hover{background:rgba(232,163,61,0.12);}
+  .clue.found{
+    background:var(--flag-dim); border-bottom:2px solid var(--flag); color:#FFD98F;
+  }
+  .clue-note{
+    display:none; margin-top:8px; padding:10px 14px; background:var(--flag-dim); border-left:3px solid var(--flag);
+    border-radius:0 8px 8px 0; font-size:13.5px; color:#F3D9A6; font-family:var(--body);
+  }
+  .clue.found + .clue-note{display:block;}
+
+  .fake-link{color:#7FB8E8; text-decoration:underline; cursor:pointer;}
+
+  .inspector-result{
+    padding:16px 28px; border-top:1px solid var(--line); font-family:var(--mono); font-size:13px; color:var(--muted);
+    display:none; background:var(--panel-2);
+  }
+  .inspector-result.show{display:block;}
+  .inspector-result.done{color:var(--safe);}
+
+  .legit-badge{
+    display:inline-block; font-family:var(--mono); font-size:11px; color:var(--safe);
+    border:1px solid var(--safe); padding:3px 10px; border-radius:20px; margin-bottom:14px;
+  }
+
+  /* QUIZ */
+  .quiz-card{
+    background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:24px 26px; margin-bottom:16px;
+  }
+  .quiz-q{font-weight:600; margin-bottom:14px; font-size:15.5px;}
+  .quiz-opts{display:flex; flex-direction:column; gap:8px;}
+  .opt{
+    text-align:left; background:var(--panel-2); border:1px solid var(--line); color:var(--text);
+    padding:11px 16px; border-radius:8px; cursor:pointer; font-family:var(--body); font-size:14.5px;
+    transition:border-color .15s;
+  }
+  .opt:hover{border-color:var(--flag);}
+  .opt.correct{border-color:var(--safe); background:rgba(79,168,138,0.14); color:#B6E8D5;}
+  .opt.wrong{border-color:var(--danger); background:rgba(217,97,78,0.14); color:#F3B9AF;}
+  .opt:disabled{cursor:default;}
+  .opt-note{font-size:13px; color:var(--muted); margin-top:10px; display:none;}
+  .opt-note.show{display:block;}
+
+  .score-panel{
+    text-align:center; padding:36px 24px; background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    margin-top:8px;
+  }
+  .score-num{font-family:var(--display); font-size:48px; color:var(--flag); font-weight:700;}
+  .score-panel p{color:var(--muted); margin-top:6px;}
+
+  /* CHECKLIST FOOTER */
+  .checklist{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:26px 28px; margin-top:16px;}
+  .checklist ol{margin:0; padding-left:20px; color:var(--text); font-size:15px;}
+  .checklist li{margin-bottom:10px;}
+  .checklist li b{color:var(--flag);}
+
+  @media (max-width:640px){
+    .hero{padding:52px 18px 40px;}
+    section{padding:44px 0;}
+    .email-body{padding:20px 18px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="eyebrow">Security Awareness Training</div>
+    <h1>Every phishing email<br>leaves <span>fingerprints</span>.</h1>
+    <p>This module trains your eye to catch them — the mismatched sender, the borrowed urgency, the link that isn't quite what it says. Work through the case files below, then test yourself.</p>
+    <div class="hero-stats">
+      <div class="stat"><b>3</b>case files</div>
+      <div class="stat"><b>5</b>knowledge check</div>
+      <div class="stat"><b>~10 min</b>to complete</div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <section id="what">
+    <div class="section-label">01 — Briefing</div>
+    <h2>What phishing actually is</h2>
+    <p class="lead">Phishing is a message designed to make you act before you think — click a link, open a file, send money, or hand over credentials — by impersonating someone you'd normally trust: IT, a vendor, a coworker, even your CEO. It doesn't need to be technically clever. It just needs you to be in a hurry.</p>
+    <div class="flag-grid">
+      <div class="flag-card">
+        <div class="tag">01 · SENDER</div>
+        <h3>Spoofed or lookalike addresses</h3>
+        <p>Domains that are almost right — an extra letter, a hyphen, a swapped top-level domain.</p>
+      </div>
+      <div class="flag-card">
+        <div class="tag">02 · TONE</div>
+        <h3>Manufactured urgency</h3>
+        <p>"Act within 2 hours" or "your account will be suspended" — pressure designed to skip your judgment.</p>
+      </div>
+      <div class="flag-card">
+        <div class="tag">03 · LINKS</div>
+        <h3>Mismatched destinations</h3>
+        <p>Display text says one thing; the actual URL underneath goes somewhere else entirely.</p>
+      </div>
+      <div class="flag-card">
+        <div class="tag">04 · ASK</div>
+        <h3>Unusual requests</h3>
+        <p>Gift cards, wire transfers, credential re-entry, or "reply directly" — off the normal process.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="case1">
+    <div class="section-label">02 — Case File</div>
+    <h2>Inspect the evidence</h2>
+    <p class="lead">Click the underlined phrases in each email below to flag what feels off. These are fictional examples built for training — no real senders or companies.</p>
+
+    <div class="inspector-frame" id="insp1">
+      <div class="inspector-toolbar">
+        <span class="name">case_01_password_reset.eml</span>
+        <span class="counter"><span class="found-count">0</span>/4 flags found</span>
+      </div>
+      <div class="email-body">
+        <div class="email-meta">
+          <div><b>From:</b> <span class="clue" data-clue="1">IT Support &lt;helpdesk@meridian-corp-secure.net&gt;</span></div>
+          <div class="clue-note">The real company domain is meridian-corp.com. "-secure.net" is a lookalike domain designed to pass a quick glance.</div>
+          <div><b>To:</b> you@meridian-corp.com</div>
+          <div><b>Subject:</b> <span class="clue" data-clue="2">URGENT: Your password expires in 2 hours</span></div>
+          <div class="clue-note">Real IT tickets rarely carry countdown-timer urgency. A tight deadline is meant to rush you past the other red flags.</div>
+        </div>
+        <div class="email-content">
+          <p><span class="clue" data-clue="3">Dear Valued Employee,</span></p>
+          <div class="clue-note">A generic greeting instead of your name is common when an attacker is blasting the same message to a whole company.</div>
+          <p>Our records show your password is set to expire today. To avoid disruption, verify your identity now: <span class="fake-link clue" data-clue="4">Reset My Password →</span></p>
+          <div class="clue-note">Hovering this link (without clicking) would show a URL that doesn't match any meridian-corp.com address — a classic mismatch between display text and destination.</div>
+          <p>Failure to act will result in account suspension.</p>
+          <p>— IT Helpdesk</p>
+        </div>
+      </div>
+      <div class="inspector-result" id="result1">Keep looking — there's more here.</div>
+    </div>
+  </section>
+
+  <section id="case2">
+    <div class="inspector-frame" id="insp2">
+      <div class="inspector-toolbar">
+        <span class="name">case_02_invoice_overdue.eml</span>
+        <span class="counter"><span class="found-count">0</span>/3 flags found</span>
+      </div>
+      <div class="email-body">
+        <div class="email-meta">
+          <div><b>From:</b> <span class="clue" data-clue="1">Accounts Payable &lt;billing@globalfreight-invoicing.co&gt;</span></div>
+          <div class="clue-note">Unfamiliar vendor domain with a rare top-level domain (.co instead of .com). Worth checking against your actual vendor list before opening anything.</div>
+          <div><b>To:</b> you@meridian-corp.com</div>
+          <div><b>Subject:</b> Invoice #4471 — Payment overdue</div>
+          <div><b>Attachment:</b> <span class="clue" data-clue="2">Invoice_4471_FINAL.zip</span></div>
+          <div class="clue-note">A zipped "invoice" is an unusual format for a document that's normally a PDF — zip files can hide executable content.</div>
+        </div>
+        <div class="email-content">
+          <p>This invoice is now 15 days past due. Please review the attached file and process payment <span class="clue" data-clue="3">immediately to avoid late fees and service interruption</span>.</p>
+          <div class="clue-note">Threatening a consequence (fees, interruption) is a pressure tactic — legitimate overdue notices exist, but they don't usually bundle in a scary attachment.</div>
+          <p>Regards,<br>Global Freight Invoicing Team</p>
+        </div>
+      </div>
+      <div class="inspector-result" id="result2">Keep looking — there's more here.</div>
+    </div>
+  </section>
+
+  <section id="case3">
+    <div class="inspector-frame" id="insp3">
+      <div class="inspector-toolbar">
+        <span class="name">case_03_team_lunch.eml</span>
+        <span class="counter"><span class="found-count">0</span>/0 flags found</span>
+      </div>
+      <div class="email-body">
+        <span class="legit-badge">This one's a decision — is it safe?</span>
+        <div class="email-meta">
+          <div><b>From:</b> Priya Nandakumar &lt;priya.nandakumar@meridian-corp.com&gt;</div>
+          <div><b>To:</b> you@meridian-corp.com</div>
+          <div><b>Subject:</b> Team lunch Thursday — RSVP</div>
+        </div>
+        <div class="email-content">
+          <p>Hi! Booking a table for the team at Corner Bistro this Thursday at 12:30. Reply and let me know if you're in, and any dietary notes for the reservation.</p>
+          <p>Thanks,<br>Priya</p>
+        </div>
+      </div>
+      <div class="inspector-result show" id="result3">Matching internal domain, no urgency, no link or attachment, ordinary ask — this one reads as legitimate. Not every unfamiliar-sounding message is a threat; the goal is calibrated suspicion, not panic at every email.</div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <div class="section-label">03 — Knowledge Check</div>
+    <h2>Test yourself</h2>
+    <p class="lead">Five quick questions. Pick an answer to see feedback.</p>
+    <div id="quiz-container"></div>
+    <div class="score-panel" id="score-panel" style="display:none;">
+      <div class="score-num"><span id="score-val">0</span>/5</div>
+      <p id="score-msg"></p>
+    </div>
+  </section>
+
+  <section id="checklist">
+    <div class="section-label">04 — Field Reference</div>
+    <h2>If something feels off</h2>
+    <div class="checklist">
+      <ol>
+        <li><b>Pause.</b> Urgency is the tactic, not a reason to skip verification.</li>
+        <li><b>Check the sender</b> by hovering the "from" address, not just the display name.</li>
+        <li><b>Hover before you click</b> to preview where a link actually leads.</li>
+        <li><b>Verify unusual requests</b> (payments, gift cards, credentials) through a separate channel — call, don't reply.</li>
+        <li><b>Report it</b> to your security or IT team rather than deleting it silently — one report can protect the whole company.</li>
+      </ol>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  // Inspector logic
+  function setupInspector(prefix, total){
+    const frame = document.getElementById(prefix);
+    if(!frame) return;
+    const counter = frame.querySelector('.found-count');
+    const result = document.getElementById('result' + prefix.replace('insp',''));
+    let found = 0;
+    const clues = frame.querySelectorAll('.clue');
+    clues.forEach(c => {
+      c.addEventListener('click', () => {
+        if(!c.classList.contains('found')){
+          c.classList.add('found');
+          found++;
+          counter.textContent = found;
+          if(found >= total && result){
+            result.textContent = "All flags found — this message shows the classic pattern: spoofed sender, urgency, and a mismatched or risky link/attachment. In real life, don't click through — report it.";
+            result.classList.add('show','done');
+          } else if(result){
+            result.classList.add('show');
+          }
+        }
+      });
+    });
+  }
+  setupInspector('insp1', 4);
+  setupInspector('insp2', 3);
+
+  // Quiz
+  const questions = [
+    {
+      q: "An email from \"IT Support\" gives you 2 hours to reset your password or lose access. What's the best first move?",
+      opts: [
+        {t:"Click the link immediately to avoid losing access", correct:false, note:"Urgency is designed to make you skip this exact step — acting fast is the risk, not the safety move."},
+        {t:"Check the sender's actual domain and contact IT through a known channel to verify", correct:true, note:"Verifying independently — not through the email itself — is the safest way to confirm a request is real."},
+        {t:"Forward it to a coworker to see what they think", correct:false, note:"This spreads the risk without resolving it, and doesn't verify anything."}
+      ]
+    },
+    {
+      q: "Which of these is the strongest red flag on its own?",
+      opts: [
+        {t:"The email uses a generic greeting like \"Dear Valued Employee\"", correct:false, note:"A minor flag — some legitimate bulk emails do this too, but combined with others it matters more."},
+        {t:"The link's display text doesn't match where it actually points", correct:true, note:"A mismatched destination is one of the most reliable technical indicators of phishing."},
+        {t:"The email was sent in the afternoon", correct:false, note:"Time of day tells you nothing about legitimacy."}
+      ]
+    },
+    {
+      q: "You get an invoice with a .zip attachment from a vendor domain you don't recognize. What should you do?",
+      opts: [
+        {t:"Open it to check if it's really an invoice", correct:false, note:"Opening unknown attachments is exactly how malicious files execute — don't open first and ask later."},
+        {t:"Verify the vendor and sender through a separate, known contact method before opening anything", correct:true, note:"Confirming out-of-band keeps you safe even if the email turns out to be a very convincing fake."},
+        {t:"Reply asking them to resend as a PDF", correct:false, note:"Replying confirms your address is active and engages with a potentially malicious sender — verify independently instead."}
+      ]
+    },
+    {
+      q: "A message from a coworker's real internal email asks about lunch plans, with no links or attachments. What's the right level of caution?",
+      opts: [
+        {t:"Treat it with the same suspicion as an unknown sender", correct:false, note:"Over-flagging ordinary internal messages isn't the goal — calibrated suspicion means matching your scrutiny to the actual signals present."},
+        {t:"Respond normally — matching domain, no urgency, no risky ask", correct:true, note:"This message has none of the typical phishing markers, so ordinary trust is appropriate here."},
+        {t:"Report it to IT as suspicious just in case", correct:false, note:"Reporting clearly benign internal messages adds noise that can bury real reports."}
+      ]
+    },
+    {
+      q: "You're fairly sure an email is phishing. What's the best next step?",
+      opts: [
+        {t:"Delete it and move on", correct:false, note:"Deleting removes the evidence and the same message may be hitting other people in your organization too."},
+        {t:"Report it to your security/IT team using your organization's reporting process", correct:true, note:"Reporting lets your security team block the sender and warn others — one report can protect the whole company."},
+        {t:"Reply telling the sender you know it's fake", correct:false, note:"This confirms your address is active and monitored, which can invite more targeted attempts."}
+      ]
+    }
+  ];
+
+  let score = 0;
+  let answered = 0;
+  const container = document.getElementById('quiz-container');
+
+  questions.forEach((item, qi) => {
+    const card = document.createElement('div');
+    card.className = 'quiz-card';
+    const qEl = document.createElement('div');
+    qEl.className = 'quiz-q';
+    qEl.textContent = (qi+1) + '. ' + item.q;
+    card.appendChild(qEl);
+
+    const optsWrap = document.createElement('div');
+    optsWrap.className = 'quiz-opts';
+
+    const note = document.createElement('div');
+    note.className = 'opt-note';
+
+    item.opts.forEach(o => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = o.t;
+      btn.addEventListener('click', () => {
+        if(btn.disabled) return;
+        const allBtns = optsWrap.querySelectorAll('.opt');
+        allBtns.forEach(b => b.disabled = true);
+        btn.classList.add(o.correct ? 'correct' : 'wrong');
+        note.textContent = o.note;
+        note.classList.add('show');
+        if(o.correct){
+          score++;
+        } else {
+          const correctBtn = [...allBtns].find((b,i) => item.opts[i].correct);
+          if(correctBtn) correctBtn.classList.add('correct');
+        }
+        answered++;
+        if(answered === questions.length){
+          document.getElementById('score-panel').style.display = 'block';
+          document.getElementById('score-val').textContent = score;
+          const msg = document.getElementById('score-msg');
+          if(score === questions.length){
+            msg.textContent = "Sharp eye — you caught every pattern. Keep applying this same pause-and-verify habit day to day.";
+          } else if(score >= questions.length - 1){
+            msg.textContent = "Strong result. Revisit the notes above on whichever one tripped you up.";
+          } else {
+            msg.textContent = "Worth a second pass through the case files above — the patterns repeat more than they vary.";
+          }
+        }
+      });
+      optsWrap.appendChild(btn);
+    });
+
+    card.appendChild(optsWrap);
+    card.appendChild(note);
+    container.appendChild(card);
+  });
+</script>
+
+</body>
+</html>
